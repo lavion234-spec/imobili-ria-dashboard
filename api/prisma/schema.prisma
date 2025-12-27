@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  CORRETOR
+}
+
+enum PropertyType {
+  CASA
+  APARTAMENTO
+  TERRENO
+  COMERCIAL
+  RURAL
+  LANCAMENTO
+}
+
+enum PropertyStatus {
+  DISPONIVEL
+  VENDIDO
+  ALUGADO
+  RESERVADO
+}
+
+enum TransactionType {
+  VENDA
+  ALUGUEL
+  VENDA_ALUGUEL
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  password     String
+  phone        String?
+  role         UserRole @default(CORRETOR)
+  avatar       String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  properties   Property[]
+  leads        Lead[]
+  visits       Visit[]
+
+  @@map("users")
+}
+
+model Region {
+  id          String   @id @default(uuid())
+  name        String
+  city        String
+  state       String
+  slug        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  properties  Property[]
+
+  @@map("regions")
+}
+
+model Property {
+  id              String          @id @default(uuid())
+  title           String
+  description     String
+  price           Float
+  
+  // Tipo e Status
+  type            PropertyType
+  status          PropertyStatus  @default(DISPONIVEL)
+  transactionType TransactionType
+  
+  // Localização
+  address         String
+  neighborhood    String
+  city            String
+  state           String
+  zipCode         String?
+  latitude        Float?
+  longitude       Float?
+  regionId        String?
+  
+  // Características
+  bedrooms        Int
+  bathrooms       Int
+  garages         Int?
+  area            Float
+  builtArea       Float?
+  isCondominium   Boolean         @default(false)
+  condominiumFee  Float?
+  iptu            Float?
+  
+  // Extras
+  amenities       String[]        @default([])
+  videoUrl        String?
+  tour3dUrl       String?
+  
+  // Controle
+  isActive        Boolean         @default(true)
+  isFeatured      Boolean         @default(false)
+  views           Int             @default(0)
+  
+  // Relacionamentos
+  userId          String
+  user            User            @relation(fields: [userId], references: [id])
+  region          Region?         @relation(fields: [regionId], references: [id])
+  
+  photos          PropertyPhoto[]
+  leads           Lead[]
+  visits          Visit[]
+  
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@map("properties")
+}
+
+model PropertyPhoto {
+  id          String   @id @default(uuid())
+  url         String
+  publicId    String
+  caption     String?
+  order       Int      @default(0)
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@map("property_photos")
+}
+
+model Lead {
+  id          String   @id @default(uuid())
+  name        String
+  email       String
+  phone       String
+  message     String?
+  source      String   @default("site")
+  propertyId  String?
+  property    Property? @relation(fields: [propertyId], references: [id])
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@map("leads")
+}
+
+model Visit {
+  id          String   @id @default(uuid())
+  date        DateTime
+  name        String
+  email       String
+  phone       String
+  notes       String?
+  status      String   @default("AGENDADA")
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id])
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("visits")
+}
+
+model Settings {
+  id              String   @id @default(uuid())
+  siteName        String   @default("Imobiliária Premium")
+  siteDescription String?
+  siteUrl         String?
+  email           String?
+  phone           String?
+  whatsapp        String?
+  address         String?
+  logoUrl         String?
+  faviconUrl      String?
+  socialFacebook  String?
+  socialInstagram String?
+  socialLinkedin  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("settings")
+}
