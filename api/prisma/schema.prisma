@@ -7,40 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole {
-  ADMIN
-  CORRETOR
-}
-
-enum PropertyType {
-  CASA
-  APARTAMENTO
-  TERRENO
-  COMERCIAL
-  RURAL
-  LANCAMENTO
-}
-
-enum PropertyStatus {
-  DISPONIVEL
-  VENDIDO
-  ALUGADO
-  RESERVADO
-}
-
-enum TransactionType {
-  VENDA
-  ALUGUEL
-  VENDA_ALUGUEL
-}
-
 model User {
   id           String   @id @default(uuid())
   name         String
   email        String   @unique
   password     String
   phone        String?
-  role         UserRole @default(CORRETOR)
+  role         String   @default("CORRETOR")
   avatar       String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -76,9 +49,9 @@ model Property {
   price           Float
   
   // Tipo e Status
-  type            PropertyType
-  status          PropertyStatus  @default(DISPONIVEL)
-  transactionType TransactionType
+  type            String
+  status          String          @default("DISPONIVEL")
+  transactionType String
   
   // Localização
   address         String
@@ -100,8 +73,8 @@ model Property {
   condominiumFee  Float?
   iptu            Float?
   
-  // Extras
-  amenities       String[]        @default([])
+  // Extras (JSON as string)
+  amenities       String          @default("[]")
   videoUrl        String?
   tour3dUrl       String?
   

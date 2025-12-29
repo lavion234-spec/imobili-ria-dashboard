@@ -44,55 +44,17 @@ export default function UsuariosPage() {
     role: 'CORRETOR',
   })
 
-  // Mock data - substituir pela API real
-  const mockUsers: User[] = [
-    {
-      id: '1',
-      name: 'Administrador',
-      email: 'admin@imobiliaria.com',
-      role: 'ADMIN',
-      isActive: true,
-      createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-      id: '2',
-      name: 'João Corretor',
-      email: 'corretor@imobiliaria.com',
-      role: 'CORRETOR',
-      isActive: true,
-      createdAt: '2025-01-15T00:00:00Z',
-    },
-    {
-      id: '3',
-      name: 'Maria Silva',
-      email: 'maria@imobiliaria.com',
-      role: 'CORRETOR',
-      isActive: true,
-      createdAt: '2025-02-01T00:00:00Z',
-    },
-  ]
-
-  const { data: users = mockUsers, isLoading } = useQuery({
+  const { data: users = [], isLoading, error } = useQuery({
     queryKey: ['users', search],
     queryFn: async () => {
-      try {
-        const { data } = await api.get('/users')
-        return data
-      } catch (error) {
-        // Retornar dados mockados se a API falhar
-        return mockUsers
-      }
+      const { data } = await api.get('/users')
+      return data
     },
   })
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      try {
-        await api.post('/users', data)
-      } catch (error) {
-        // Simular sucesso no mock
-        console.log('Mock: Usuário criado', data)
-      }
+      await api.post('/users', data)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
@@ -107,11 +69,7 @@ export default function UsuariosPage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      try {
-        await api.delete(`/users/${id}`)
-      } catch (error) {
-        console.log('Mock: Usuário deletado', id)
-      }
+      await api.delete(`/users/${id}`)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
@@ -265,6 +223,12 @@ export default function UsuariosPage() {
         <Card className="bg-slate-800/50 border-slate-700 backdrop-blur-sm">
           <CardContent className="pt-6">
             <p className="text-center text-gray-400">Carregando...</p>
+          </CardContent>
+        </Card>
+      ) : error ? (
+        <Card className="bg-slate-800/50 border-slate-700 backdrop-blur-sm">
+          <CardContent className="pt-6">
+            <p className="text-center text-red-400">Erro ao carregar usuários: {error.message}</p>
           </CardContent>
         </Card>
       ) : (

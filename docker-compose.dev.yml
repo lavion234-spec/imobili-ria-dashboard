@@ -1,0 +1,33 @@
+# Docker Compose para DESENVOLVIMENTO
+# Use: docker-compose -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  # Apenas o banco de dados para desenvolvimento
+  postgres:
+    image: postgres:16-alpine
+    container_name: imobiliaria_dev_db
+    restart: always
+    environment:
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: senha
+      POSTGRES_DB: imobiliaria_premium
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    networks:
+      - imobiliaria_dev_network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U usuario -d imobiliaria_premium']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_dev_data:
+
+networks:
+  imobiliaria_dev_network:
+    driver: bridge

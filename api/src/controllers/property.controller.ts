@@ -42,8 +42,8 @@ export class PropertyController {
 
       const result = await this.propertyService.findAll(
         filters,
-        query.page || 1,
-        query.limit || 10,
+        Number(query.page) || 1,
+        Number(query.limit) || 10,
         query.orderBy || 'createdAt',
         query.order || 'desc'
       )
@@ -77,8 +77,8 @@ export class PropertyController {
 
       const result = await this.propertyService.findAll(
         filters,
-        query.page || 1,
-        query.limit || 10,
+        Number(query.page) || 1,
+        Number(query.limit) || 10,
         query.orderBy || 'createdAt',
         query.order || 'desc'
       )

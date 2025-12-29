@@ -11,13 +11,17 @@ export class PropertyService {
   }
 
   async create(data: CreatePropertyDTO, userId: string) {
-    const property = await this.propertyRepository.create({
+    const propertyData: any = {
       ...data,
-      user: {
-        connect: { id: userId },
-      },
-      region: data.regionId ? { connect: { id: data.regionId } } : undefined,
-    } as any)
+      userId,
+    }
+    
+    // Converter amenities de array para string JSON se necessário
+    if (data.amenities && Array.isArray(data.amenities)) {
+      propertyData.amenities = JSON.stringify(data.amenities)
+    }
+    
+    const property = await this.propertyRepository.create(propertyData)
 
     return property
   }

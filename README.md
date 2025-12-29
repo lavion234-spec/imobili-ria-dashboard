@@ -1,6 +1,26 @@
 # 🏠 Plataforma Imobiliária Premium - Full Stack
 
-Plataforma imobiliária completa e profissional com API REST + Front-end moderno.
+Plataforma imobiliária completa e profissional com API REST + Front-end moderno rodando em Docker.
+
+## 🚀 Início Rápido com Docker
+
+### 1. Iniciar o projeto completo
+```powershell
+.\docker-start.ps1
+```
+
+### 2. Acessar as aplicações
+- **Frontend**: http://localhost:3000
+- **API**: http://localhost:3333
+
+### 3. Popular banco de dados (opcional)
+```powershell
+.\docker-db.ps1 seed
+```
+
+📖 **[Ver guia completo do Docker →](QUICK_START_DOCKER.md)**
+
+---
 
 ## 📋 Sumário
 
@@ -22,6 +42,7 @@ Sistema completo de gestão imobiliária com:
 - **Upload de imagens** via Cloudinary
 - **Autenticação JWT** com refresh token
 - **Filtros avançados** no catálogo
+- **🐳 Deploy simplificado com Docker**
 
 ## 🚀 Tecnologias
 

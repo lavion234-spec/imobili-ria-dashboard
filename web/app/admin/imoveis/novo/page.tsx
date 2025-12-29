@@ -41,31 +41,44 @@ export default function NovoImovelPage() {
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      const payload = {
-        ...data,
+      const payload: any = {
+        title: data.title,
+        description: data.description,
         price: parseFloat(data.price),
+        type: data.type,
+        transactionType: data.transactionType,
+        address: data.address,
+        neighborhood: data.neighborhood,
+        city: data.city,
+        state: data.state,
         bedrooms: parseInt(data.bedrooms),
         bathrooms: parseInt(data.bathrooms),
-        garages: parseInt(data.garages) || undefined,
         area: parseFloat(data.area),
-        builtArea: data.builtArea ? parseFloat(data.builtArea) : undefined,
-        condominiumFee: data.condominiumFee
-          ? parseFloat(data.condominiumFee)
-          : undefined,
-        iptu: data.iptu ? parseFloat(data.iptu) : undefined,
-        amenities: data.amenities
-          ? data.amenities.split(',').map((a: string) => a.trim())
-          : [],
-        videoUrl: data.videoUrl || undefined,
-        tour3dUrl: data.tour3dUrl || undefined,
+        isFeatured: data.isFeatured,
       }
+      
+      // Campos opcionais
+      if (data.zipCode) payload.zipCode = data.zipCode
+      if (data.garages && data.garages !== '0') payload.garages = parseInt(data.garages)
+      if (data.builtArea) payload.builtArea = parseFloat(data.builtArea)
+      if (data.isCondominium) {
+        payload.isCondominium = true
+        if (data.condominiumFee) payload.condominiumFee = parseFloat(data.condominiumFee)
+        if (data.iptu) payload.iptu = parseFloat(data.iptu)
+      }
+      if (data.amenities) {
+        payload.amenities = data.amenities.split(',').map((a: string) => a.trim()).filter((a: string) => a)
+      }
+      if (data.videoUrl) payload.videoUrl = data.videoUrl
+      if (data.tour3dUrl) payload.tour3dUrl = data.tour3dUrl
+      
       const response = await api.post('/properties', payload)
       return response.data
     },
-    onqueryClient.invalidateQueries({ queryKey: ['admin-properties'] })
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-properties'] })
       alert('Imóvel cadastrado com sucesso!')
-      router.push('/admin/imoveis'
-      router.push(`/admin/imoveis/${data.id}`)
+      router.push('/admin/imoveis')
     },
     onError: (error: any) => {
       alert(error.response?.data?.error || 'Erro ao cadastrar imóvel')

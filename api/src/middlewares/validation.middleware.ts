@@ -7,8 +7,9 @@ export const validateBody = (schema: ZodSchema) => {
       schema.parse(req.body)
       next()
     } catch (error: any) {
+      const errors = error.errors?.map((err: any) => `${err.path.join('.')}: ${err.message}`).join(', ')
       return res.status(400).json({
-        error: 'Erro de validação',
+        error: `Erro de validação: ${errors || 'Dados inválidos'}`,
         details: error.errors,
       })
     }
